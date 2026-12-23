@@ -21,7 +21,7 @@ export default function Contact() {
               <div className="grid gap-1 border-y border-line py-5 sm:grid-cols-[8rem_1fr]"><dt className="text-umber">Follow</dt><dd className="flex gap-6"><a className="underline underline-offset-4" href={site.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a><a className="underline underline-offset-4" href={site.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a></dd></div>
             </dl>
           </address>
-          <Reveal kind="gable" className="mt-12 hidden lg:block"><div className="aspect-[4/3]"><Picture name="hero" alt="Living room with a cream sectional sofa and round marble table" sizes="36vw" /></div></Reveal>
+          <Reveal kind="gable" className="mt-12"><div className="aspect-[4/3]"><Picture name="hero" alt="Living room with a cream sectional sofa and round marble table" sizes="(min-width: 1024px) 36vw, 92vw" /></div></Reveal>
         </aside>
       </section>
     </>

@@ -23,7 +23,7 @@ Cormorant Garamond for display, Marcellus for numerals and small headings, Poppi
 3. **Four-stage process.** Numbered stages change the picture beside them while a line draws down the page.
 
 ## Motion rules
-Reveals use one IntersectionObserver plus CSS. GSAP and Lenis load only on screens 1024px and wider with a fine pointer and no reduced-motion preference. Motion for React loads only with the project pages. Content is visible without JavaScript.
+Reveals use one IntersectionObserver plus CSS. GSAP effects run on every screen size, loading after the page as a section gets close, and are off for visitors who prefer reduced motion. Lenis smooths mouse-wheel scrolling on desktop only. On touch screens the item in the middle of the screen shows its hover state. Motion for React loads only with the project pages. Content is visible without JavaScript.
 
 ## Rendering
 Every route is prerendered to HTML at build time and then hydrated, so crawlers and link previews get full content and metadata without a rendering server.

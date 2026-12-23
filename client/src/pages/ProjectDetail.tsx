@@ -64,7 +64,7 @@ function Detail({ project }: { project: Project }) {
 
       <nav aria-label="More projects" className="grid border-t border-line md:grid-cols-2">
         {([[previous, 'Previous project'], [next, 'Next project']] as const).map(([p, label], i) => (
-          <Link key={label} to={`/projects/${p.slug}`} className={`group px-[clamp(1.25rem,4.5vw,5rem)] py-10 transition-colors duration-500 hover:bg-linen md:py-16 ${i ? 'border-t border-line md:border-t-0 md:border-l md:text-right' : ''}`}>
+          <Link key={label} to={`/projects/${p.slug}`} className={`group px-[clamp(1.25rem,4.5vw,5rem)] py-10 transition-colors duration-500 hover:bg-linen active:bg-linen md:py-16 ${i ? 'border-t border-line md:border-t-0 md:border-l md:text-right' : ''}`}>
             <span className={`flex items-center gap-3 text-umber ${i ? 'md:justify-end' : ''}`}>{!i && <ArrowLeft size={17} aria-hidden />}{label}{!!i && <ArrowRight size={17} aria-hidden />}</span>
             <span className="mt-2 block font-display text-3xl leading-tight transition-colors group-hover:text-burgundy md:text-4xl">{p.title}</span>
           </Link>

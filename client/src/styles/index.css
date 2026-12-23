@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* The item in the middle of a touch screen, set by useTouchFocus. */
+@custom-variant group-current (&:is(:where(.group)[data-current] *));
+
 @font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-display: swap; src: url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-style: italic; font-display: swap; src: url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Marcellus'; font-weight: 400; font-display: swap; src: url('@fontsource/marcellus/files/marcellus-latin-400-normal.woff2') format('woff2'); }
@@ -61,12 +64,20 @@
     .btn-light:hover, .btn-line:hover { color: var(--color-paper); }
     .on-dark .btn-line:hover { color: var(--color-ink); }
   }
+  @media (hover: none) {
+    .btn { -webkit-tap-highlight-color: transparent; }
+    .btn:active::before { transform: scaleY(1); }
+    .btn-light:active, .btn-line:active { color: var(--color-paper); }
+    .on-dark .btn-line:active { color: var(--color-ink); }
+  }
   .link { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.5rem) / 100% 1px no-repeat; transition: background-size 0.5s var(--ease-settle); }
   .link svg { transition: transform 0.5s var(--ease-settle); }
   @media (hover: hover) { .link:hover, a:hover > .link { background-size: 0 1px; background-position: 100% calc(100% - 0.5rem); } .link:hover svg, a:hover > .link svg { transform: translateX(0.35rem); } }
+  @media (hover: none) { .link:active { background-size: 0 1px; background-position: 100% calc(100% - 0.5rem); } .link:active svg, [data-current] .link svg { transform: translateX(0.35rem); } }
 
   .zoom { overflow: hidden; }
   .zoom img { transition: transform 1.4s var(--ease-settle); }
+  .group[data-current] .zoom img { transform: scale(1.05); }
   @media (hover: hover) { a:hover .zoom img, .zoom:hover img { transform: scale(1.05); } }
 
   .field { width: 100%; min-height: 3.25rem; background: transparent; border: 0; border-bottom: 1px solid #8c8278; padding: 0.6rem 0; font-size: 1rem; color: var(--color-ink); transition: border-color 0.3s; border-radius: 0; }
@@ -135,10 +146,23 @@ html.lenis { height: auto; }
 .statement-copy { max-width: 56rem; order: -1; }
 .statement-board { position: relative; aspect-ratio: 3 / 2; margin-inline: -0.75rem; }
 .board-piece { position: absolute; inset: 0; }
-@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .statement { height: 260vh; }
-  .statement-stage { position: sticky; top: 0; height: 100vh; padding: 0; display: grid; place-items: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .statement { height: 260vh; height: 260svh; }
+  .statement-stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0; display: grid; place-items: center; }
   .statement-board { position: absolute; margin: 0; width: min(84vw, 126vh, 100rem); }
   .board-piece { transform: translate(var(--x), var(--y)) rotate(var(--r)); will-change: transform; }
   .statement-copy { position: relative; order: 0; width: min(46vw, 50rem); max-width: none; text-align: center; }
+}
+/* Portrait phones and tablets: the pieces part upwards and downwards instead of sideways. */
+@media (prefers-reduced-motion: no-preference) and (orientation: portrait) {
+  .statement { height: 230vh; height: 230svh; }
+  .statement-board { width: min(150vw, 78vh); width: min(150vw, 78svh); }
+  .board-piece { transform: translate(var(--tx), var(--ty)) rotate(var(--r)); }
+  .statement-copy { width: min(80vw, 38rem); }
+  .statement-copy h2 { font-size: clamp(2rem, 6.2vw, 3.6rem); }
+}
+/* Phones on their side */
+@media (prefers-reduced-motion: no-preference) and (orientation: landscape) and (max-height: 500px) {
+  .statement-copy { width: 38vw; }
+  .statement-copy h2 { font-size: 1.5rem; }
 }

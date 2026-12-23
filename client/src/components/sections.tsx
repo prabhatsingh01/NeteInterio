@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { whatsapp } from '../data/site';
 import type { Project } from '../data/projects';
-import { useScrollEffect } from '../lib/motion';
+import { useScrollEffect, useTouchFocus } from '../lib/motion';
 import { Picture, type ImageName } from './Picture';
 import { MaskedLines, Reveal, WhatsAppLink, delay } from './ui';
 
@@ -33,7 +33,7 @@ export function PageIntro({ trail, lines, children }: { trail: { label: string; 
   );
 }
 
-/** An image that travels slightly slower than the page on large screens. */
+/** An image that travels slightly slower than the page. */
 export function ParallaxImage({ name, alt, sizes, className = '' }: { name: ImageName; alt: string; sizes?: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useScrollEffect(ref, ({ gsap, root }) => {
@@ -47,11 +47,12 @@ export function ParallaxImage({ name, alt, sizes, className = '' }: { name: Imag
 }
 
 export function ProjectCard({ project, sizes, ratio = 'aspect-[4/3]', level: H = 'h3' }: { project: Project; sizes: string; ratio?: string; level?: 'h2' | 'h3' }) {
+  const link = useTouchFocus<HTMLAnchorElement>();
   return (
-    <Link to={`/projects/${project.slug}`} className="group block">
+    <Link ref={link} to={`/projects/${project.slug}`} className="group block">
       <div className={`zoom ${ratio}`}><Picture name={project.images[0].name} alt={project.images[0].alt} sizes={sizes} /></div>
       <div className="mt-4 flex items-baseline justify-between gap-4">
-        <H className="font-label text-xl font-normal tracking-normal transition-colors duration-300 group-hover:text-burgundy md:text-2xl">{project.name}</H>
+        <H className="font-label text-xl font-normal tracking-normal transition-colors duration-300 group-hover:text-burgundy group-current:text-burgundy md:text-2xl">{project.name}</H>
         <p className="shrink-0 text-sm text-umber">{project.category}</p>
       </div>
     </Link>

@@ -37,11 +37,11 @@ export function ProcessTimeline({ detailed = false }: { detailed?: boolean }) {
           {process.map((s, i) => (
             <li key={s.name} data-stage={i} className={`pl-7 md:pl-14 ${detailed ? 'py-12 lg:py-[14vh]' : 'py-10 lg:flex lg:min-h-[52vh] lg:flex-col lg:justify-center lg:py-0'}`}>
               <Reveal>
-                <p className={`font-label text-6xl leading-none transition-colors duration-700 md:text-8xl ${active === i ? 'text-burgundy' : 'lg:text-[#8c8278]'}`} aria-hidden>0{i + 1}</p>
+                <p className={`font-label text-6xl leading-none transition-colors duration-700 md:text-8xl ${active === i ? 'text-burgundy' : 'text-[#8c8278]'}`} aria-hidden>0{i + 1}</p>
                 <h3 className="mt-5 font-display text-heading font-medium tracking-tight">{s.name}</h3>
                 <p className="mt-3 max-w-md text-lg text-umber">{s.summary}</p>
               </Reveal>
-              <div className="mt-8 aspect-[3/2] overflow-hidden lg:hidden"><Picture name={s.image} alt={s.alt} sizes="90vw" /></div>
+              <Reveal kind="wipe" className="mt-8 lg:hidden"><div className="aspect-[3/2] overflow-hidden"><Picture name={s.image} alt={s.alt} sizes="90vw" /></div></Reveal>
               {detailed && s.steps.map((step) => (
                 <Reveal key={step.title} className="mt-10 max-w-xl border-t border-line pt-6">
                   <h4 className="font-label text-2xl">{step.title}</h4>

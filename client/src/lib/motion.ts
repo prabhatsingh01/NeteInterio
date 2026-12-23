@@ -1,8 +1,11 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type Lenis from 'lenis';
 
-/** Heavy scroll effects are for large screens with a mouse and no reduced-motion preference. */
-export const RICH_MOTION = '(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+/** Scroll effects run on every screen unless the visitor asked their device for less motion. */
+const MOTION_OK = '(prefers-reduced-motion: no-preference)';
+/** Wheel smoothing is for a mouse only. Touch screens already have their own momentum. */
+const SMOOTH_WHEEL = `(min-width: 1024px) and (pointer: fine) and ${MOTION_OK}`;
+export const PORTRAIT = '(orientation: portrait)';
 
 type Gsap = typeof import('gsap')['gsap'];
 type ST = typeof import('gsap/ScrollTrigger')['ScrollTrigger'];
@@ -14,34 +17,65 @@ const loadGsap = () => (loading ??= Promise.all([import('gsap'), import('gsap/Sc
   return { gsap: g.gsap, ScrollTrigger: s.ScrollTrigger };
 }));
 
-/** Runs a GSAP setup inside `ref`, loaded on demand and cleaned up on unmount or when the screen changes. */
-export function useScrollEffect(ref: RefObject<HTMLElement | null>, setup: (tools: { gsap: Gsap; ScrollTrigger: ST; root: HTMLElement }) => void | (() => void)) {
+/** Resolves once the page has loaded and the browser has a quiet moment, so effects never delay the first view. */
+const settled = () => new Promise<void>((resolve) => {
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(() => resolve(), { timeout: 1500 }) : setTimeout(resolve, 200));
+  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+});
+
+/** Runs a GSAP setup inside `ref`. Loaded when the section is close, cleaned up on unmount, and set up again if the screen is turned. */
+export function useScrollEffect(ref: RefObject<HTMLElement | null>, setup: (tools: { gsap: Gsap; ScrollTrigger: ST; root: HTMLElement; portrait: boolean }) => void | (() => void)) {
   const saved = useRef(setup);
   useEffect(() => {
-    const query = matchMedia(RICH_MOTION);
+    const allowed = matchMedia(MOTION_OK);
+    const portrait = matchMedia(PORTRAIT);
     let revert: (() => void) | undefined;
     let run = 0;
+    let near = false;
     const update = () => {
       revert?.();
       revert = undefined;
       const id = ++run;
-      if (!query.matches) return;
-      void loadGsap().then((tools) => {
+      if (!allowed.matches || !near) return;
+      void settled().then(loadGsap).then((tools) => {
         if (id !== run || !ref.current) return;
-        const ctx = tools.gsap.context(() => saved.current({ ...tools, root: ref.current! }), ref.current);
+        const ctx = tools.gsap.context(() => saved.current({ ...tools, root: ref.current!, portrait: portrait.matches }), ref.current);
         revert = () => ctx.revert();
       });
     };
-    update();
-    query.addEventListener('change', update);
-    return () => { run = -1; query.removeEventListener('change', update); revert?.(); };
+    const approach = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      approach.disconnect();
+      near = true;
+      update();
+    }, { rootMargin: '1500px 0px' });
+    approach.observe(ref.current!);
+    allowed.addEventListener('change', update);
+    portrait.addEventListener('change', update);
+    return () => { run = -1; approach.disconnect(); allowed.removeEventListener('change', update); portrait.removeEventListener('change', update); revert?.(); };
   }, [ref]);
+}
+
+/** Marks the `group` item crossing the middle of a touch screen, which then shows what a mouse would show on hover. */
+let centre: IntersectionObserver | undefined;
+export function useTouchFocus<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !matchMedia('(hover: none)').matches) return;
+    centre ??= new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) target.toggleAttribute('data-current', isIntersecting);
+    }, { rootMargin: '-49% 0px -50% 0px' });
+    centre.observe(el);
+    return () => centre!.unobserve(el);
+  }, []);
+  return ref;
 }
 
 /** Smooth wheel scrolling, driven by GSAP's ticker so the two never drift apart. */
 export function useSmoothScroll() {
   useEffect(() => {
-    if (!matchMedia(RICH_MOTION).matches) return;
+    if (!matchMedia(SMOOTH_WHEEL).matches) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
     void Promise.all([loadGsap(), import('lenis')]).then(([{ gsap, ScrollTrigger }, { default: LenisClass }]) => {

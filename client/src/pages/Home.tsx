@@ -35,7 +35,7 @@ export default function Home() {
             <WhatsAppLink className="link mt-3">Chat on WhatsApp</WhatsAppLink>
           </div>
         </div>
-        <div className="scroll-cue absolute bottom-0 left-1/2 hidden lg:block" aria-hidden />
+        <div className="scroll-cue absolute bottom-0 left-1/2" aria-hidden />
       </section>
 
       <MaterialStatement />

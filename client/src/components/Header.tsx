@@ -70,7 +70,7 @@ export function Header({ overImage }: { overImage: boolean }) {
           <ul>
             {nav.map((item, i) => (
               <li key={item.to} style={{ '--i': i } as React.CSSProperties}>
-                <NavLink to={item.to} end={item.to === '/'} className="block py-1.5 font-display text-[clamp(2.4rem,11vw,3.75rem)] leading-tight aria-[current=page]:italic">{item.label}</NavLink>
+                <NavLink to={item.to} end={item.to === '/'} className="block py-1.5 font-display text-[clamp(2.4rem,11vw,3.75rem)] leading-tight transition-transform duration-300 active:translate-x-2 aria-[current=page]:italic">{item.label}</NavLink>
               </li>
             ))}
           </ul>

@@ -26,6 +26,8 @@ export function Layout() {
   const [visit, setVisit] = useState(0);
   useSmoothScroll();
   useEffect(() => setClient(true), []);
+  // iPhones only show pressed states once the page listens for touches.
+  useEffect(() => { const noop = () => {}; document.addEventListener('touchstart', noop, { passive: true }); return () => document.removeEventListener('touchstart', noop); }, []);
   useEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
@@ -42,7 +44,7 @@ export function Layout() {
       <main id="main" ref={main} tabIndex={-1} className="outline-none"><Suspense><Outlet /></Suspense></main>
       <Footer />
       <a href={chatLink(pathname)} target="_blank" rel="noopener noreferrer" aria-label={`Chat with ${BRAND} on WhatsApp`}
-        className="float-in fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full border border-paper/40 bg-teal text-paper transition-colors duration-300 hover:bg-burgundy md:right-7 md:bottom-7">
+        className="float-in fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full border border-paper/40 bg-teal text-paper transition-colors duration-300 hover:bg-burgundy active:bg-burgundy md:right-7 md:bottom-7">
         <WhatsAppIcon size={27} />
       </a>
       {visit > 0 && <div key={visit} className="page-veil" aria-hidden />}
